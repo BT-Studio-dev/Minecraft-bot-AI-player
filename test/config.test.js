@@ -27,3 +27,9 @@ test('configures optional plugin login without requiring a password', () => {
   assert.equal(readConfig({ MC_HOST: 'example.org' }).loginPassword, '')
   assert.throws(() => readConfig({ MC_HOST: 'example.org', LOGIN_DELAY_MS: '-1' }))
 })
+
+test('allows disabling physics for troubleshooting', () => {
+  assert.equal(readConfig({ MC_HOST: 'example.org' }).physicsEnabled, true)
+  assert.equal(readConfig({ MC_HOST: 'example.org', MH_PHYSICS: 'false' }).physicsEnabled, false)
+  assert.throws(() => readConfig({ MC_HOST: 'example.org', MH_PHYSICS: 'no' }))
+})

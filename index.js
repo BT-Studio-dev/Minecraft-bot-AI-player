@@ -47,14 +47,15 @@ function clearActions() {
 function connect() {
   if (shuttingDown) return
   state = 'connecting'
-  console.log(`Connecting to ${config.host}:${config.port} as ${config.username}`)
+  console.log(`Connecting to ${config.host}:${config.port} as ${config.username} (version: ${config.version || 'auto'}, physics: ${config.physicsEnabled})`)
   try {
     bot = mineflayer.createBot({
       host: config.host,
       port: config.port,
       username: config.username,
       auth: config.auth,
-      version: config.version || false
+      version: config.version || false,
+      physicsEnabled: config.physicsEnabled
     })
   } catch (error) {
     console.error('Failed to start bot:', error.message)
@@ -71,7 +72,7 @@ function connect() {
         if (currentBot.entity && !shuttingDown) currentBot.chat(`/login ${config.loginPassword}`)
       }, config.loginDelayMs)
     }
-    if (!config.afkMovement) return
+    if (!config.afkMovement || !config.physicsEnabled) return
     actionTimer = setInterval(() => {
       if (!currentBot.entity) return
       // Look around and jump in place; walking randomly can put the bot in danger.

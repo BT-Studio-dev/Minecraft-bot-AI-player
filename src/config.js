@@ -13,6 +13,8 @@ function readConfig(env) {
   if (!host) throw new Error('Set MC_HOST to your Minecraft server address.')
   const auth = env.MC_AUTH || 'offline'
   if (!['offline', 'microsoft'].includes(auth)) throw new Error('MC_AUTH must be offline or microsoft.')
+  const physics = env.MH_PHYSICS || 'true'
+  if (!['true', 'false'].includes(physics)) throw new Error('MH_PHYSICS must be true or false.')
   const movement = env.AFK_MOVEMENT || 'false'
   if (!['true', 'false'].includes(movement)) throw new Error('AFK_MOVEMENT must be true or false.')
   return {
@@ -25,6 +27,7 @@ function readConfig(env) {
     reconnectMs: integer(env.RECONNECT_MS, 10000, 'RECONNECT_MS', 1000, 3600000),
     actionIntervalMs: integer(env.ACTION_INTERVAL_MS, 12000, 'ACTION_INTERVAL_MS', 1000, 3600000),
     afkMovement: movement === 'true',
+    physicsEnabled: physics === 'true',
     loginPassword: env.MC_LOGIN_PASSWORD || '',
     loginDelayMs: integer(env.LOGIN_DELAY_MS, 3000, 'LOGIN_DELAY_MS', 0, 60000)
   }

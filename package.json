@@ -1,0 +1,17 @@
+{
+  "name": "minecraft-bot-ai-player",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A configurable, reconnecting Minecraft bot",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "mineflayer": "^4.35.0"
+  }
+}

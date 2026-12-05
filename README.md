@@ -25,6 +25,7 @@ On Windows Command Prompt, use `set MC_HOST=your-server.example.com` and `set MC
 | `LOGIN_DELAY_MS` | `3000` | Delay before sending the plugin login command |
 | `PORT` | `8080` | HTTP health server port |
 | `RECONNECT_MS` | `10000` | Delay between reconnection attempts |
+| `MH_PHYSICS` | `true` | Set to `false` to disable local physics when troubleshooting movement kicks; AFK movement also stops |
 | `AFK_MOVEMENT` | `false` | Set to `true` to periodically look and jump |
 | `ACTION_INTERVAL_MS` | `12000` | Time between AFK actions |
 
@@ -39,3 +40,5 @@ For an online-mode server set `MC_AUTH=microsoft`; follow Mineflayer's first-run
 Run `npm start` on an always-on machine or hosting service that supports persistent Node.js processes and outbound Minecraft connections. Use its process manager to restart the application if it exits. The HTTP endpoint alone does not keep a sleeping/free host awake or guarantee 24/7 uptime. Microsoft authentication may require persistent storage for cached credentials. The bot cannot start or keep an offline Minecraft server running.
 
 Run configuration tests with `npm test`.
+
+If the server kicks the bot for invalid movement, try `MC_VERSION=26.1` with a compatible ViaBackwards server and `MH_PHYSICS=false`. This is an experimental workaround, not a guaranteed fix. The bot cannot move while physics is disabled.
