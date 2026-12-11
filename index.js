@@ -153,33 +153,41 @@ function startBot() {
     onTemporaryDisconnect: (durationMs, reason) => disconnectForSleep(currentBot, durationMs, reason),
   });
 
+  // AuthMe keeps unauthenticated users in limbo and may never emit Mineflayer's
+  // `spawn` event until after /login. Send auth commands as soon as the play login
+  // packet arrives instead of waiting for spawn (which can be blocked by AuthMe).
+  const authPassword = process.env.MINECRAFT_AUTH_PASSWORD || '';
+  const configuredAuthCommands = [config.registerCommand, config.loginCommand]
+    .filter((command) => typeof command === 'string' && command.trim());
+  const requiresAuthPassword = configuredAuthCommands.some((command) => command.includes('${PASSWORD}'));
+  const authCommands = configuredAuthCommands.map((command) =>
+    command.replace(/\$\{PASSWORD\}/g, authPassword).trim());
+
+  currentBot.once('login', () => {
+    if (bot !== currentBot || isShuttingDown || authCommands.length === 0) return;
+    if (requiresAuthPassword && !authPassword) {
+      console.warn(`[${username}] Auth commands need MINECRAFT_AUTH_PASSWORD; not sending them.`);
+      return;
+    }
+
+    authCommands.forEach((command, index) => {
+      setTimeout(() => {
+        if (bot !== currentBot || isShuttingDown) return;
+        try {
+          currentBot.chat(command);
+          console.log(`[${username}] Sent configured server auth command (${index + 1}/${authCommands.length}).`);
+        } catch (_) {
+          // Ignore if the connection closes before auth completes.
+        }
+      }, 250 + index * 900);
+    });
+  });
+
   currentBot.once('spawn', () => {
     if (bot !== currentBot || isShuttingDown) return;
     const pos = currentBot.entity.position;
     console.log(`[${username}] Spawned at X:${pos.x.toFixed(1)} Y:${pos.y.toFixed(1)} Z:${pos.z.toFixed(1)}`);
     scheduleRotation();
-
-    // Optional auth-plugin commands (e.g. AuthMe /register and /login).
-    // Passwords should be supplied through MINECRAFT_AUTH_PASSWORD, not committed config.
-    const authPassword = process.env.MINECRAFT_AUTH_PASSWORD || '';
-    const authCommands = [config.registerCommand, config.loginCommand]
-      .filter((command) => typeof command === 'string' && command.trim())
-      .map((command) => command.replace(/\\$\\{PASSWORD\\}/g, authPassword).trim());
-    if (authCommands.length && !authPassword) {
-      console.warn(`[${username}] Auth commands configured but MINECRAFT_AUTH_PASSWORD is unset; skipping them.`);
-    } else {
-      authCommands.forEach((command, index) => {
-        setTimeout(() => {
-          if (bot !== currentBot || isShuttingDown) return;
-          try {
-            currentBot.chat(command);
-            console.log(`[${username}] Sent configured server auth command (${index + 1}/${authCommands.length}).`);
-          } catch (_) {
-            // Ignore if the connection closes before auth completes.
-          }
-        }, 1500 + index * 1500);
-      });
-    }
 
     if (pendingSleepRejoinGreeting) {
       pendingSleepRejoinGreeting = false;
