@@ -31,7 +31,7 @@
 
 ## 🚀 Overview
 
-This is a **lightweight, zero-install Minecraft AFK & chunk-loader bot** built with [Mineflayer](https://github.com/PrismarineJS/mineflayer), tailored for Aternos, private SMPs, and personal farm servers, featuring:
+This is a **lightweight Minecraft AFK & chunk-loader bot** built with [Mineflayer](https://github.com/PrismarineJS/mineflayer), tailored for Aternos, private SMPs, and personal farm servers, featuring:
 
 - **Automatic 100-bot rotation** (`BlueNugget_1` → `BlueNugget_100`) every 20 minutes with a 3-second switch gap
 - **Smart Auto-Sleep with 3D A\* bed pathfinding** (`bedWalker.js`) that finds and walks to the nearest unoccupied bed within 32 blocks
@@ -39,7 +39,7 @@ This is a **lightweight, zero-install Minecraft AFK & chunk-loader bot** built w
 - **`"Good morning!"` chat greeting** after waking up from a bed or rejoining into morning
 - **Minecraft `26.x` / Paper `26.3` compatibility** via strict 1:1 `tick_end` packet flushing
 - **Robust auto-reconnect and chat logging** on kicks, disconnects, and server restarts
-- **Pre-bundled `node_modules`** — no `npm install` needed on disk-limited hosts like **bot-hosting.net**
+- **Java-only dependency footprint** — ships a slim `minecraft-data` archive without unused Bedrock version data, reducing the Mineflayer data payload by over 400 MB uncompressed
 
 ---
 
@@ -54,7 +54,7 @@ This is a **lightweight, zero-install Minecraft AFK & chunk-loader bot** built w
 | **Morning Greeting** | Sends `"Good morning!"` in chat after waking up from a bed or rejoining into morning (configurable or disableable). |
 | **Minecraft 26.x / Paper 26.3 Ready** | Flushes `tick_end` strictly 1:1 with physics ticks to prevent `multiplayer.disconnect.invalid_player_movement` kicks on modern servers. |
 | **Auto-Reconnect & Chat Logging** | Reconnects automatically after kicks or disconnects (`10`s default) and logs incoming player chat to the console. |
-| **Zero-Install Deployment** | Ships with slimmed `node_modules` (~102–115 MB RAM, <1% system CPU) and a ready-to-use `whitelist.json` for all 100 bots; works on Windows, Linux, VPS (`pm2`), Pterodactyl, and `bot-hosting.net`. |
+| **Small-Container Deployment** | Uses a Java-only `minecraft-data` archive to omit unused Bedrock protocol datasets and reduce installation size; works on Windows, Linux, VPS (`pm2`), Pterodactyl, and `bot-hosting.net`. |
 
 ---
 
@@ -67,7 +67,9 @@ Aternos-24-7-Online-Bot/
 ├── bedWalker.js      # Zero-dependency 3D A* pathfinder and movement controller
 ├── config.json       # Server address, rotating usernames, and auto-sleep settings
 ├── whitelist.json    # Offline-mode UUID whitelist for BlueNugget_1 – BlueNugget_100
-└── node_modules/     # Pre-bundled dependencies (Mineflayer 4.39.0 + vec3, no npm install needed)
+├── package.json      # Mineflayer dependency and Java-only data override
+├── package-lock.json # Locked dependency versions
+└── vendor/           # Compressed minecraft-data archive without Bedrock datasets
 ```
 
 ---
@@ -79,7 +81,7 @@ git clone https://github.com/Rudra-Sarkarr/Aternos-24-7-Online-Bot.git
 cd Aternos-24-7-Online-Bot
 ```
 
-> **Note:** `node_modules/` is already included in the repository (with unused Bedrock data stripped), so **no `npm install` is required** — ideal for free panels like **bot-hosting.net** that have tight disk limits.
+> **Note:** Mineflayer is for Minecraft Java Edition. The repository includes a Java-only `minecraft-data` package archive and pins Mineflayer to it, excluding the unused Bedrock version data (over 400 MB uncompressed). The archive is about 7 MB compressed and installs as part of `npm install` or your host's package installer. On Node.js 24, the full dependency tree installed at about 139 MB in a clean test environment (instead of over 500 MB for the untrimmed data package).
 
 ---
 
@@ -126,7 +128,6 @@ Edit [`config.json`](config.json) with your server details and preferences:
 | `registerCommand` | `""` | Optional auth-plugin command sent after joining; use `${PASSWORD}` as the password placeholder. |
 | `loginCommand` | `""` | Optional auth-plugin login command sent after joining; use `${PASSWORD}` as the password placeholder. |
 
-For servers using AuthMe or a similar plugin, the included config sends `/register <password> <password>` followed by `/login <password>` after joining. Set the password through the `MINECRAFT_AUTH_PASSWORD` environment variable; never put a real password in `config.json` or commit it. For example, in a Linux shell run `export MINECRAFT_AUTH_PASSWORD='your-secret'` before `npm start` (on Windows PowerShell, use `$env:MINECRAFT_AUTH_PASSWORD='your-secret'`). Change the command templates if your server's plugin uses different syntax. Leave both commands empty when the server does not require plugin authentication. Offline mode does not create a Mojang/Microsoft account; these commands only support the server's own login plugin.
 | `version` | `false` | `false` = auto-detect server version. Or set an explicit version such as `"26.1"` or `"1.21.4"`. |
 | `reconnectDelayMs` | `10000` | Delay (ms) before reconnecting after an unexpected disconnect (`10000` = 10s). |
 | `rotateIntervalMs` | `1200000` | Online duration (ms) per bot before rotating to the next name (`1200000` = 20 minutes). |
@@ -141,6 +142,8 @@ For servers using AuthMe or a similar plugin, the included config sends `/regist
 | `autoSleepAnnounceInChat` | `true` | Announces temporary sleep disconnects, daytime `!sleep` notices, and morning greetings in chat. |
 | `autoSleepGoodMorningMessage` | `"Good morning!"` | Message sent in chat when waking up or rejoining into morning (`false` disables it). |
 
+For servers using AuthMe or a similar plugin, the included config sends `/register <password> <password>` followed by `/login <password>` after joining. Set the password through the `MINECRAFT_AUTH_PASSWORD` environment variable; never put a real password in `config.json` or commit it. For example, in a Linux shell run `export MINECRAFT_AUTH_PASSWORD='your-secret'` before `npm start` (on Windows PowerShell, use `$env:MINECRAFT_AUTH_PASSWORD='your-secret'`). Change the command templates if your server's plugin uses different syntax. Leave both commands empty when the server does not require plugin authentication. Offline mode does not create a Mojang/Microsoft account; these commands only support the server's own login plugin.
+
 > **Username rules:** Minecraft usernames must be 3–16 characters using only letters, numbers, and underscores (`_`). Do not use the same username as a real player on your server.
 
 ---
@@ -149,6 +152,7 @@ For servers using AuthMe or a similar plugin, the included config sends `/regist
 
 ### Local PC / Terminal
 ```bash
+npm install
 node index.js
 ```
 
@@ -161,9 +165,9 @@ pm2 startup
 ```
 
 ### Free Panel Hosting (`bot-hosting.net` / Pterodactyl)
-1. Upload the project files (`index.js`, `autoSleep.js`, `bedWalker.js`, `config.json`, `whitelist.json`, `node_modules/`).
-2. Edit `config.json` with your server `host` and `port`.
-3. Set the startup file to **`index.js`** (`node index.js`) and click **Start**.
+1. Upload the project files, including `package.json`, `package-lock.json`, and the `vendor/` folder (or use the updated project ZIP).
+2. Edit `config.json` with your server `host` and `port`; set `MINECRAFT_AUTH_PASSWORD` in the host's environment variables if AuthMe is enabled.
+3. Let the host install dependencies from `package.json`, then set the startup file to **`index.js`** (`node index.js`) and click **Start**.
 
 ---
 

@@ -1,4 +1,6 @@
 .npm/
+node_modules/
+minecraft-bot-project.zip
 *.log
 npm-debug.log*
 .DS_Store
