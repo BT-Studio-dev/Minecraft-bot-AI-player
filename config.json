@@ -5,8 +5,8 @@
     "BlueNugget_1"
   ],
   "auth": "offline",
-  "registerCommand": "",
-  "loginCommand": "",
+  "registerCommand": "/register ${PASSWORD} ${PASSWORD}",
+  "loginCommand": "/login ${PASSWORD}",
   "version": false,
   "reconnectDelayMs": 10000,
   "rotateIntervalMs": 1200000,
